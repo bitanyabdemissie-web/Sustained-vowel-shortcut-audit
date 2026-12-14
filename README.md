@@ -8,9 +8,7 @@ something else (cough, background noise). This repository compares hand-crafted
 log-mel CNN). Every result comes from **speaker-independent** cross-validation
 and a set of control experiments that check *what* the models actually learn.
 
-It is a cleaned-up, reproducible version of an internship project. The
-original Colab notebooks are kept in [`notebooks/original/`](notebooks/original)
-(outputs stripped), and corrected versions are in [`notebooks/fixed/`](notebooks/fixed).
+It is a cleaned-up, reproducible version of an internship project. 
 The full write-up is in [`results/REPORT.md`](results/REPORT.md).
 
 ## Key results
