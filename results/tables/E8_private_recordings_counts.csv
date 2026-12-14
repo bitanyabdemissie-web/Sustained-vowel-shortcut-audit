@@ -1,0 +1,7 @@
+feature,view,model,predicted_aah,n
+lpc_whole_14,full,MLP,11,11
+lpc_whole_8,full,MLP,11,11
+lpc_frame_14,full,MLP,7,11
+lpc_frame_14,win,MLP,11,11
+mfcc,full,SVM,1,11
+mfcc,win,SVM,11,11

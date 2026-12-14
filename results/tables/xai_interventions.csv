@@ -1,0 +1,29 @@
+group,variant,model,n,pct_called_aah
+German /a/ (test),original,full/mfcc/SVM,552,100.0
+German /a/ (test),original,full/mfcc/RF,552,100.0
+German /a/ (test),original,full/lpc_frame_14/MLP,552,99.5
+German /a/ (test),original,win/mfcc/SVM,552,100.0
+German /a/ (test),original,win/lpc_frame_14/MLP,552,98.9
+German /a/ (test),pad_silence_4.5s,full/mfcc/SVM,552,0.2
+German /a/ (test),pad_silence_4.5s,full/mfcc/RF,552,0.2
+German /a/ (test),pad_silence_4.5s,full/lpc_frame_14/MLP,552,98.9
+German /a/ (test),pad_silence_4.5s,win/mfcc/SVM,552,100.0
+German /a/ (test),pad_silence_4.5s,win/lpc_frame_14/MLP,552,98.9
+German /a/ (test),loop_vowel_4.5s,full/mfcc/SVM,552,98.7
+German /a/ (test),loop_vowel_4.5s,full/mfcc/RF,552,98.6
+German /a/ (test),loop_vowel_4.5s,full/lpc_frame_14/MLP,552,99.5
+German /a/ (test),loop_vowel_4.5s,win/mfcc/SVM,552,100.0
+German /a/ (test),loop_vowel_4.5s,win/lpc_frame_14/MLP,552,98.4
+Negatives (test),original,full/mfcc/SVM,150,3.3
+Negatives (test),original,full/mfcc/RF,150,0.7
+Negatives (test),original,full/lpc_frame_14/MLP,150,0.0
+Negatives (test),original,win/mfcc/SVM,150,0.0
+Negatives (test),original,win/lpc_frame_14/MLP,150,1.3
+Negatives (test),crop_loudest_1.1s,full/mfcc/SVM,150,95.3
+Negatives (test),crop_loudest_1.1s,full/mfcc/RF,150,18.0
+Negatives (test),crop_loudest_1.1s,full/lpc_frame_14/MLP,150,0.7
+Negatives (test),crop_loudest_1.1s,win/mfcc/SVM,150,0.0
+Negatives (test),crop_loudest_1.1s,win/lpc_frame_14/MLP,150,1.3
+German /a/ (test),original,CNN,200,100.0
+German /a/ (test),pad_silence_4.5s,CNN,200,100.0
+German /a/ (test),loop_vowel_4.5s,CNN,200,83.0

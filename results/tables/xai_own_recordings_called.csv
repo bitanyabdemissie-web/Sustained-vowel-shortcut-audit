@@ -1,0 +1,6 @@
+model,n,called_aah
+full/mfcc/SVM,11,1
+full/mfcc/RF,11,0
+full/lpc_frame_14/MLP,11,7
+win/mfcc/SVM,11,11
+win/lpc_frame_14/MLP,11,11

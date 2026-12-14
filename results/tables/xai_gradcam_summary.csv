@@ -1,0 +1,2 @@
+test_balanced_accuracy,mean_padding_share_of_image,mean_gradcam_mass_on_padding,median_gradcam_mass_on_padding
+1.0,0.701,0.104,0.063

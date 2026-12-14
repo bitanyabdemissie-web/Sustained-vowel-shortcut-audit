@@ -1,0 +1,3 @@
+model,duration_rank,n_features,duration_share_of_attribution
+full/mfcc+duration/RF,2,40,0.198
+full/mfcc+duration/SVM,8,40,0.061
