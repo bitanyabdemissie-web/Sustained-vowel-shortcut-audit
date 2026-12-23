@@ -8,7 +8,8 @@ something else (cough, background noise). This repository compares hand-crafted
 log-mel CNN). Every result comes from **speaker-independent** cross-validation
 and a set of control experiments that check *what* the models actually learn.
 
-It is a cleaned-up, reproducible version of an internship project. 
+It is an independent, reproducible extension of work I began during my
+internship at Virufy; it is not an official Virufy project.
 The full write-up is in [`results/REPORT.md`](results/REPORT.md).
 
 ## Key results
@@ -56,28 +57,45 @@ train and test**. Mean balanced accuracy over folds:
    channel are still fully mixed up with the label. The numbers above are
    *within-dataset* results, not a measure of real-world accuracy.
    ![Duration shortcut](results/figures/fig3_duration_shortcut.png)
-6. **On new recordings the shortcut shows, and the 0.4 s window fixes it.**
-   On 11 "aah" recordings from a different source (phone recordings about
-   6 s long, kept private), MFCC + SVM trained on whole recordings called only
-   **1 of 11** an "aah", and frame-wise LPC 7 of 11. Trained and applied on the
-   loudest 0.4 s, both called **11 of 11** correctly. This is too few files to
-   measure accuracy, but it shows what the whole-recording models learned:
-   "long clip = not aah". Use the 0.4 s window models
-   (`--view win`) for anything new.
-7. **Explanation methods did not name the shortcut; interventions did**
-   (`scripts/05_explain.py`). For the whole-recording MFCC models, SHAP's top
-   features (MFCC-0 energy, delta-delta coefficients) correlate strongly with
-   how much of the clip is silent (|ρ| up to 0.82), but they read like ordinary
-   acoustic features. On the 10 private recordings the MFCC + SVM rejected,
-   SHAP and LIME blamed different coefficients, and neither pointed to
-   silence. Changing the audio did: padding German /a/ clips with
-   near-silence flipped the MFCC models from 100 % to 0.2 % "aah", looping the
-   vowel to the same length did not (98.6–98.7 %), and cutting negatives to
-   their loudest 1.1 s made the MFCC + SVM call 95 % of them "aah". Frame-wise
-   LPC and the 0.4 s models were not fooled. For the log-mel CNN, Grad-CAM put
-   10 % of its attention on padding that fills 70 % of the image, and padding
-   did not change its decisions.
+6. **On new recordings, the whole-recording MFCC model fails.** On 11 "aah"
+   recordings from a different source (phone recordings, 3–9 s long, kept
+   private), MFCC + SVM trained on whole recordings called only **1 of 11** an
+   "aah", and frame-wise LPC 7 of 11. The original whole-clip LPC models
+   (orders 8 and 14) called all **11 of 11** "aah", and so did the models
+   trained and applied on the loudest 0.4 s. Eleven files are too few to
+   measure accuracy, and all of them are "aah", so this tests missed
+   detections only: a model that always says "aah" would also score 11 of 11.
+   False alarms on new non-"aah" recordings were not tested.
+7. **SHAP and LIME did not reveal the silence cue; changing the audio did**
+   (`scripts/05_explain.py`). Silence is not one of the models' inputs, so
+   attribution methods can only point to the features that carry it, not name
+   it. For the whole-recording MFCC models, SHAP's top features (MFCC-0 energy,
+   delta-delta coefficients) correlate strongly with how much of the clip is
+   silent (|ρ| up to 0.82), but they read like ordinary acoustic features.
+   When duration was added as an explicit input, SHAP ranked it 2nd (RF) and
+   8th (SVM) of 40. On the 10 private recordings the MFCC + SVM rejected,
+   SHAP and LIME blamed different coefficients. Changing the audio was
+   clearer: padding German /a/ clips with near-silence flipped the MFCC models
+   from 100 % to 0.2 % "aah", while looping the vowel to the same length did
+   not (98.6–98.7 %). Cutting negatives to their loudest 1.1 s made the
+   MFCC + SVM call 95 % of them "aah", but the MFCC + RF only 18 %.
+   Frame-wise LPC and the 0.4 s models were not fooled by padding. The
+   log-mel CNN was not fooled by padding either, and Grad-CAM put 10 % of its
+   attention on padding that fills 70 % of the image. But looping the vowel to
+   4.5 s lowered the CNN's "aah" calls from 100 % to 83 %, so it may still
+   respond to clip length or to where the audio ends.
    ![Interventions](results/figures/fig5_interventions.png)
+
+## My contribution
+
+- Wrote the original internship notebooks (phases 1–3): LPC, MFCC, CNN and
+  wav2vec experiments and the external tests.
+- Chose LPC for sustained vowels from the speech-processing literature.
+- Directed the re-analysis in this repository: speaker-independent
+  evaluation, the shortcut controls, and the test of whether SHAP, LIME and
+  Grad-CAM reveal the shortcut.
+- Developed the pipeline code with AI assistance (Claude). I reviewed the
+  code and checked the results against the original notebooks.
 
 ## Reproduce
 
@@ -139,6 +157,10 @@ data/README.md        where to download each dataset
 - **The wav2vec 2.0 experiment** in `notebooks/original/phase3...` is not re-run
   here because the pretrained model could not be downloaded in this
   environment. It should go through the same speaker-grouped protocol.
+- **No new negatives in the external test.** The 11 external recordings
+  are all "aah", so the test measures missed detections only. False alarms on
+  new non-"aah" recordings (other vowels, speech, coughs from other sources)
+  were not tested.
 - **Breathing recordings** were among the negatives in the original
   notebooks but are not included in this run.
 
