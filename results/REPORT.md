@@ -20,9 +20,11 @@ cross-validation and control experiments. The main conclusions:
   results agree to within 2.5 points.
 - **The dataset contains a shortcut.** Clip duration alone separates the
   classes (98.6 %). Cutting every clip to its loudest 0.4 s removes that cue,
-  and frame-wise LPC, MFCC and the CNN still reach 98.5–99.8 %. But models trained on
-  whole recordings rejected 10 of 11 new, long "aah" recordings, while the
-  0.4 s models accepted all 11. Every positive comes from one corpus and every
+  and frame-wise LPC, MFCC and the CNN still reach 98.5–99.8 %. On 11 new
+  "aah" recordings, the whole-recording MFCC + SVM rejected 10 and frame-wise
+  LPC 4, while the original whole-clip LPC models and the 0.4 s models
+  accepted all 11. All 11 are "aah", so this tests missed detections only,
+  not false alarms. Every positive comes from one corpus and every
   negative from another, so these numbers measure separation *within this
   dataset*, not real-world accuracy.
 
@@ -259,8 +261,11 @@ These are 11 sustained-"aah" phone recordings collected separately (48 kHz,
 Eleven files from one source are too few to estimate accuracy. Even so, the
 contrast is the clearest sign in this report that the shortcut matters. The
 whole-recording MFCC model scores 99.1 % in cross-validation, yet it rejects
-10 of 11 genuine "aah" recordings that are simply *longer* than the training
-positives. The 0.4 s versions of the same features accept all 11.
+10 of 11 genuine "aah" recordings. E9's interventions point to the silence
+around the vowel, not its length, as the cause. The 0.4 s versions of the same
+features accept all 11, and so do the original whole-clip LPC models. Because
+all 11 files are "aah", this shows only that these models do not miss them;
+it says nothing about whether they would reject new non-"aah" sounds.
 
 ### E9 – Do explanation methods reveal the shortcut? (`scripts/05_explain.py`)
 
@@ -279,8 +284,10 @@ the silence information, but presents them as acoustic features.
 
 **Positive control.** With duration added as an explicit 40th feature, SHAP
 ranks it 2nd of 40 for the RF (20 % of attribution) and 8th of 40 for the SVM
-(6 %) (`xai_positive_control.csv`). SHAP finds the shortcut when it is an
-input, but not when it is spread across other features.
+(6 %) (`xai_positive_control.csv`). SHAP finds the cue when it is an input.
+In the real models silence is not an input, so SHAP can only point to the
+features that carry it and cannot name silence itself. This is a limit of the
+test setup as much as of SHAP.
 
 **Interventions** (`xai_interventions.csv`). Share of clips called "aah" after
 changing one property of the audio:
@@ -293,7 +300,9 @@ changing one property of the audio:
 | Negatives (150) | none | 3.3 | 0.7 | 0.0 | 0.0 | – |
 | Negatives | cut to loudest 1.1 s | **95.3** | 18.0 | 0.7 | 0.0 | – |
 
-Silence, not length, drives the whole-recording MFCC models. Frame-wise LPC
+Silence, not length, drives the whole-recording MFCC models. The cropping
+effect is strong for the SVM (95.3 %) but much weaker for the RF (18.0 %), so
+the two MFCC models rely on the cue to different degrees. Frame-wise LPC
 resists padding because near-silent frames are dropped before averaging. On
 its own, silent fraction separates the classes with balanced accuracy 0.988
 (median 0.00 for German /a/ against 0.61 for negatives), duration 0.986 and
@@ -304,13 +313,17 @@ whole-recording MFCC + SVM rejects 10 of the 11 private recordings. Counting
 the three features that push each one hardest towards "not aah", SHAP names
 mostly delta-delta coefficients (ΔΔMFCC-2 in 8 of 10) and LIME mostly
 ΔMFCC-0 (10 of 10) and MFCC-3 (8 of 10). The two methods disagree, and
-neither names silence. LIME is implemented as a weighted local linear
+neither can name silence, which is not an input; both point to coefficients
+that read as acoustic. LIME is implemented as a weighted local linear
 surrogate in the script.
 
 **Grad-CAM on the log-mel CNN** (`xai_gradcam_summary.csv`). Padding covers
 70 % of a German clip's spectrogram on average but receives 10 % of the
 Grad-CAM mass (median 6 %), and padding does not change the CNN's decisions.
-Here the saliency map and the intervention agree.
+Looping the vowel to 4.5 s, however, lowers its "aah" calls from 100 % to
+83 %, so the CNN may still respond to clip length or to where the audio ends.
+Grad-CAM's low weight on padding should not be read as proof that the CNN
+ignores recording length.
 
 ![Interventions](figures/fig5_interventions.png)
 ![Grad-CAM](figures/fig6_gradcam.png)
@@ -356,6 +369,9 @@ Corrected, Colab-ready versions of all phase notebooks are in `notebooks/fixed/`
   no humming and no laughter. In an earlier test of the V3 model, Saarbruecken
   /i/ and /u/ files were often called "aah". The present models were not
   tested on them.
+- **No new negatives in the external test.** The 11 external recordings are
+  all "aah", so E8 measures missed detections only; false alarms on new
+  non-"aah" recordings were not tested.
 - **Breathing recordings** (original negatives) were not available, and
   **wav2vec 2.0** could not be re-run because the pretrained weights could not
   be downloaded here.
