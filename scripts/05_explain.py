@@ -365,7 +365,7 @@ def fig_gradcam(C, path):
     ax.set_xlim(0, 100); ax.set_ylim(0, 100)
     ax.set_xlabel("Padding share of image, %")
     ax.set_ylabel("Grad-CAM mass on padding, %")
-    ax.set_title("CNN mostly ignores padding")
+    ax.set_title("Grad-CAM mass on padding")
     ax.text(4, 72, "dotted: equal\nshares", color="#8a8a8a", fontsize=7, va="top")
     fig.savefig(path)
     plt.close(fig)
